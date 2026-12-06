@@ -1,3 +1,3 @@
 User-agent: *
 Disallow: /ollennu-associates/admin/
-Sitemap: https://reimage-demo.github.io/alino-associates-public-pages/sitemap.xml
+Sitemap: https://reimage-demo.github.io/ollennu-associates-public-pages/sitemap.xml
