@@ -814,15 +814,19 @@ textarea {
 .intro nav[aria-label="Breadcrumb"] { font-size: .9rem; margin-bottom: 1.25rem; }
 
 .hero-byline {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 28px;
-  text-align: left;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 24px auto 0;
+  text-align: center;
 }
-.hero-byline img { width: 48px; height: 48px; }
+.hero-byline img {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+}
 .hero-byline strong, .hero-byline .location { display: block; }
-.hero-byline .location { margin: 3px 0 0; }
+.hero-byline .location { margin: 2px 0 0; }
 .intro h1, .practice-list h3, .visit h2, .portal-main h1 { color: var(--navy); }
 .button, .choices button { font-weight: 750; }
 .visit { border-radius: 12px; }
