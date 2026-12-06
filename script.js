@@ -101,6 +101,97 @@ function followLegacy() {
 }
 followLegacy();
 addEventListener("hashchange", followLegacy);
+function setupTopicPicker(intake) {
+  const select = intake.elements.topic;
+  const dialog = document.querySelector("#topic-dialog");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const trigger = document.querySelector("#topic-trigger");
+  const list = document.querySelector("#topic-options");
+  const error = document.querySelector("#topic-error");
+  const label = document.querySelector("#topic-label");
+  const buttons = [...select.options].filter(option => option.value).map(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.role = "option";
+    button.textContent = option.text;
+    button.value = option.value;
+    button.addEventListener("click", () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      dialog.close();
+    });
+    list.append(button);
+    return button;
+  });
+  function sync() {
+    document.querySelector("#topic-value").textContent = select.selectedOptions[0].text;
+    for (const button of buttons) button.setAttribute("aria-selected", String(button.value === select.value));
+    if (select.value) {
+      error.hidden = true;
+      trigger.removeAttribute("aria-invalid");
+    }
+  }
+  function position() {
+    const rect = trigger.getBoundingClientRect();
+    const height = window.visualViewport?.height || innerHeight;
+    const below = height - rect.bottom - 12;
+    const above = rect.top - 12;
+    const sheet = matchMedia("(max-width: 700px)").matches || Math.max(above, below) < 165;
+    dialog.classList.toggle("sheet", sheet);
+    dialog.removeAttribute("style");
+    if (sheet) return;
+    dialog.style.width = rect.width + "px";
+    dialog.style.left = Math.max(8,Math.min(rect.left,innerWidth - rect.width - 8)) + "px";
+    const flip = below < Math.min(list.scrollHeight + 12, 400) && above > below;
+    dialog.style.maxHeight = Math.min(400,flip ? above : below) + "px";
+    if (flip) dialog.style.bottom = innerHeight - rect.top + 4 + "px";
+    else dialog.style.top = rect.bottom + 4 + "px";
+  }
+  trigger.addEventListener("click", () => {
+    dialog.showModal();
+    position();
+    trigger.setAttribute("aria-expanded","true");
+    (buttons.find(button => button.value === select.value) || buttons[0]).focus();
+  });
+  dialog.addEventListener("close", () => {
+    trigger.setAttribute("aria-expanded","false");
+    trigger.focus({preventScroll:true});
+  });
+  document.querySelector("#topic-close").onclick = () => dialog.close();
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  });
+  list.addEventListener("keydown", event => {
+    const i = buttons.indexOf(document.activeElement);
+    let next;
+    if (event.key === "ArrowDown") next = (i + 1) % buttons.length;
+    else if (event.key === "ArrowUp") next = (i + buttons.length - 1) % buttons.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = buttons.length - 1;
+    else if (/^[a-z]$/i.test(event.key)) next = buttons.findIndex(b => b.value.toLowerCase().startsWith(event.key.toLowerCase()));
+    else return;
+    event.preventDefault();
+    buttons[next]?.focus();
+  });
+  const reposition = () => { if (dialog.open) position(); };
+  window.addEventListener("resize", reposition);
+  window.visualViewport?.addEventListener("resize", reposition);
+  select.addEventListener("change", sync);
+  select.addEventListener("invalid", event => {
+    event.preventDefault();
+    error.hidden = false;
+    trigger.setAttribute("aria-invalid","true");
+    trigger.focus();
+  });
+  label.htmlFor = trigger.id;
+  trigger.setAttribute("aria-describedby",error.id);
+  select.hidden = true;
+  trigger.hidden = false;
+  sync();
+}
+
 const intake = document.querySelector("#intake");
 if (intake) {
   const token = crypto.randomUUID();
@@ -109,6 +200,7 @@ if (intake) {
   const back = document.querySelector("#story-back");
   const status = intake.querySelector("output");
   const { summary, email, phone, preferredContact } = intake.elements;
+  setupTopicPicker(intake);
   intake.noValidate = true;
   intake.hidden = false;
 

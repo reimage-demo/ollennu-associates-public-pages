@@ -18,10 +18,10 @@
     />
     <link rel="stylesheet" href="assets/fonts.css?v=c450a7236d87" />
     <link rel="stylesheet" href="navigation.css?v=e01500a83137" />
-    <link rel="stylesheet" href="styles.css?v=5e2406a0b7b7" />
+    <link rel="stylesheet" href="styles.css?v=652acdc35bc0" />
     <script defer src="navigation.js?v=3bcec6dcfeaa"></script>
     <script defer src="config.js?v=a3c1596b3dfd"></script>
-    <script defer src="script.js?v=c5ef03584aef"></script>
+    <script defer src="script.js?v=0c84b8401fe7"></script>
     <script type="module" src="assets/voice-input.js"></script>
   <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
@@ -111,8 +111,8 @@
             ></textarea>
             <p id="voice-status" role="status" hidden></p>
             <small id="narrative-limit">Up to 3,000 characters.</small>
-            <label
-              >What would you like help with?<span class="topic-field"><select name="topic" required>
+            <label id="topic-label" for="topic">What would you like help with?</label>
+            <div class="topic-field"><select id="topic" name="topic" required>
                 <option value="">Select a topic</option>
                 <option>Divorce or separation</option>
                 <option>Custody or parenting time</option>
@@ -123,8 +123,17 @@
                 <option>Grandparents’ rights</option>
                 <option>Another family matter</option>
                 <option>Other legal services</option>
-              </select></span></label
-            >
+              </select>
+              <button id="topic-trigger" class="topic-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="topic-dialog" aria-labelledby="topic-label topic-value" hidden>
+                <span id="topic-value">Select a topic</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p id="topic-error" role="alert" hidden>Select a topic to continue.</p>
+            <dialog id="topic-dialog" aria-labelledby="topic-heading">
+              <div class="topic-dialog-head"><h3 id="topic-heading">Select a topic</h3><button type="button" id="topic-close">Close</button></div>
+              <div id="topic-options" role="listbox" aria-labelledby="topic-heading"></div>
+            </dialog>
             <button class="button" type="submit">
               Continue to contact information
             </button>
